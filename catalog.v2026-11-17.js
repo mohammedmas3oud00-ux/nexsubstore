@@ -214,7 +214,7 @@ globalThis.NX_CATALOG = [
     "id": "un",
     "fam": "un",
     "grp": "k",
-    "t": "باقات اللامحدود (عُمان و+52)",
+    "t": "باقات اللامحدود (عُمان + 54 دولة)",
     "big": "UNLIMITED",
     "unit": "DATA",
     "d": [

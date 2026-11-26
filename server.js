@@ -33,6 +33,7 @@ const BLOCKED_FILES = new Set([
   '/package.json',
   '/package-lock.json',
   '/metadata.json',
+  '/lib/esim-distribute.js',
 ]);
 
 // In-memory Cloudflare D1 stub for local/preview execution (data resets on restart)
@@ -164,7 +165,13 @@ function createMockD1() {
           if (order && order.mode === orderMode && order.status === 'pending') {
             order.status = status;
             order.decided_at = nowSec();
-            return { id: order.id, order_number: order.order_number, plan_id: order.plan_id, access_hash: order.access_hash };
+            return {
+              id: order.id,
+              order_number: order.order_number,
+              plan_id: order.plan_id,
+              access_hash: order.access_hash,
+              customer_name: order.customer_name,
+            };
           }
           return null;
         }
@@ -172,7 +179,7 @@ function createMockD1() {
         if (normalized.startsWith("UPDATE orders SET last_poll = unixepoch() WHERE id = ? AND status = 'issuing'")) {
           const order = orders.get(params[0]);
           const now = nowSec();
-          if (order && order.status === 'issuing' && (order.last_poll || 0) <= now - 8) {
+          if (order && order.status === 'issuing' && (order.last_poll || 0) <= now - 6) {
             order.last_poll = now;
             return { id: order.id };
           }
@@ -222,7 +229,8 @@ async function serveAsset(request) {
     BLOCKED_FILES.has(pathname) ||
     pathname.startsWith('/.') ||
     pathname.includes('/.') ||
-    pathname.startsWith('/node_modules')
+    pathname.startsWith('/node_modules') ||
+    pathname.endsWith('.test.js')
   ) {
     return new Response('Not Found', { status: 404 });
   }
